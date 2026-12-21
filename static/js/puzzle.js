@@ -16,6 +16,8 @@ class PuzzleBoard {
     this.popupElement = document.getElementById('move-popup');
     this.promotionPicker = document.getElementById('promotion-picker');
     this.moveListElement = document.getElementById('move-list');
+    this.topPlayerBar = document.getElementById('top-player');
+    this.bottomPlayerBar = document.getElementById('bottom-player');
     this.urls = {
       check: this.board.dataset.checkUrl,
       hint: this.board.dataset.hintUrl,
@@ -334,40 +336,76 @@ class PuzzleBoard {
 
     this.renderDrawings();
     this.renderMoveList();
+    this.renderPlayerBars(position);
+  }
+
+  renderPlayerBars(position) {
+    const topColor = this.orientation === 'w' ? 'b' : 'w';
+    this.renderPlayerBar(this.topPlayerBar, topColor, position);
+    this.renderPlayerBar(this.bottomPlayerBar, this.orientation, position);
+  }
+
+  renderPlayerBar(bar, color, position) {
+    const player = this.puzzle.players[color];
+    const isYou = color === this.playerColor;
+    const isTheirTurn = position.turn() === color;
+
+    bar.classList.toggle('to-move', isTheirTurn);
+    bar.querySelector('.turn-box').hidden = !isTheirTurn;
+    bar.querySelector('.player-avatar').className = `player-avatar ${color === 'w' ? 'white' : 'black'}`;
+    bar.querySelector('.player-avatar').textContent = player.name.slice(0, 2).toUpperCase();
+    bar.querySelector('.player-name').textContent = player.name;
+    bar.querySelector('.player-detail').textContent =
+      `${player.rating || '?'} · ${this.colorName(color)}${isYou ? ' · You' : ''}`;
   }
 
   renderMoveList() {
     const blackMovesFirst = new Chess(this.startFen).turn() === 'b';
     this.moveListElement.innerHTML = '';
 
+    let row = null;
     this.game.history().forEach((san, index) => {
       const ply = index + 1;
       const plyCountedFromWhite = blackMovesFirst ? index + 1 : index;
       const isWhiteMove = plyCountedFromWhite % 2 === 0;
-      const moveNumber = Math.floor(plyCountedFromWhite / 2) + 1;
 
-      if (isWhiteMove || index === 0) this.moveListElement.append(this.moveNumberCell(moveNumber));
-      if (!isWhiteMove && index === 0) this.moveListElement.append(this.moveNumberCell('…'));
-
-      const moveButton = document.createElement('button');
-      moveButton.type = 'button';
-      moveButton.className = 'move';
-      moveButton.textContent = san;
-      if (ply > this.puzzleStartPly) moveButton.classList.add('puzzle-move');
-      if (ply === this.viewPly) moveButton.classList.add('current');
-      moveButton.addEventListener('click', () => this.goToPly(ply));
-      this.moveListElement.append(moveButton);
+      if (isWhiteMove || index === 0) {
+        row = this.newMoveRow(Math.floor(plyCountedFromWhite / 2) + 1);
+        if (!isWhiteMove) row.append(document.createElement('span'));
+      }
+      row.append(this.moveButton(san, ply));
     });
 
     const currentMove = this.moveListElement.querySelector('.current');
-    this.moveListElement.scrollTop = currentMove ? currentMove.offsetTop - this.moveListElement.clientHeight / 2 : 0;
+    if (!currentMove) {
+      this.moveListElement.scrollTop = 0;
+      return;
+    }
+    const currentRow = currentMove.parentElement;
+    currentRow.classList.add('current-row');
+    this.moveListElement.scrollTop = currentRow.offsetTop - this.moveListElement.clientHeight / 2;
   }
 
-  moveNumberCell(text) {
-    const cell = document.createElement('span');
-    cell.className = 'move-number';
-    cell.textContent = typeof text === 'number' ? `${text}.` : text;
-    return cell;
+  newMoveRow(moveNumber) {
+    const row = document.createElement('div');
+    row.className = 'move-row';
+    const number = document.createElement('span');
+    number.className = 'move-number';
+    number.textContent = `${moveNumber}.`;
+    row.append(number);
+    this.moveListElement.append(row);
+    return row;
+  }
+
+  moveButton(san, ply) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'move';
+    button.textContent = san;
+    if (ply > this.puzzleStartPly) button.classList.add('puzzle-move');
+    if (ply === this.viewPly) button.classList.add('current');
+    button.addEventListener('click', () => this.goToPly(ply));
+    return button;
   }
 
   coordinateLabel(kind, text) {

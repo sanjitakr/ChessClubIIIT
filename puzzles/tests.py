@@ -15,7 +15,16 @@ GAME_PGN = (
 )
 
 LICHESS_RESPONSE = {
-    "game": {"id": "goGjWEgd", "pgn": GAME_PGN},
+    "game": {
+        "id": "goGjWEgd",
+        "pgn": GAME_PGN,
+        "perf": {"key": "blitz", "name": "Blitz"},
+        "clock": "3+0",
+        "players": [
+            {"name": "Dukie-iv", "color": "white", "rating": 2164},
+            {"name": "HolidayChess", "color": "black", "rating": 2165},
+        ],
+    },
     "puzzle": {
         "id": "aRsBu",
         "rating": 1723,
@@ -96,6 +105,16 @@ class LichessTests(TestCase):
         self.assertEqual(PUZZLE["last_move"], "g1f2")
         self.assertEqual(PUZZLE["themes"], ["Discovered check", "Mate in 2"])
         self.assertEqual(PUZZLE["lichess_url"], "https://lichess.org/training/aRsBu")
+
+    def test_players_and_game_label(self):
+        self.assertEqual(PUZZLE["players"]["w"], {"name": "Dukie-iv", "rating": 2164})
+        self.assertEqual(PUZZLE["players"]["b"], {"name": "HolidayChess", "rating": 2165})
+        self.assertEqual(PUZZLE["game_label"], "Blitz · 3+0")
+
+    def test_missing_players_get_plain_names(self):
+        puzzle = read_puzzle({"game": {}, "puzzle": LICHESS_RESPONSE["puzzle"]})
+        self.assertEqual(puzzle["players"]["w"], {"name": "White", "rating": None})
+        self.assertEqual(puzzle["game_label"], "")
 
     def test_readable_theme(self):
         self.assertEqual(readable_theme("short"), "Short")

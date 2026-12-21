@@ -57,16 +57,36 @@ def download_puzzle(path):
 
 def read_puzzle(data):
     puzzle = data["puzzle"]
+    game = data["game"]
     return {
         "id": puzzle["id"],
         "fen": puzzle["fen"],
-        "game_moves": moves_before_puzzle(data["game"].get("pgn", ""), puzzle["fen"]),
+        "game_moves": moves_before_puzzle(game.get("pgn", ""), puzzle["fen"]),
+        "players": read_players(game),
+        "game_label": game_label(game),
         "last_move": puzzle["lastMove"],
         "solution": puzzle["solution"],
         "rating": puzzle["rating"],
         "themes": [readable_theme(theme) for theme in puzzle["themes"]],
         "lichess_url": f"https://lichess.org/training/{puzzle['id']}",
     }
+
+
+def read_players(game):
+    players = {
+        "w": {"name": "White", "rating": None},
+        "b": {"name": "Black", "rating": None},
+    }
+    for player in game.get("players", []):
+        color = "w" if player.get("color") == "white" else "b"
+        players[color] = {"name": player.get("name") or "Anonymous", "rating": player.get("rating")}
+    return players
+
+
+def game_label(game):
+    speed = game.get("perf", {}).get("name", "")
+    clock = game.get("clock", "")
+    return " · ".join(part for part in (speed, clock) if part)
 
 
 def moves_before_puzzle(pgn, puzzle_fen):
