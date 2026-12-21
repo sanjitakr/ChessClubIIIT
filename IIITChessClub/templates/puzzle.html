@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Puzzle — Chess Club IIITH</title>
+  <meta name="description" content="Solve the Lichess daily chess puzzle with the IIIT Hyderabad Chess Club.">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/puzzle.css' %}">
+  <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-content">
+        <a href="{% url 'home' %}" class="nav-logo">Chess Club IIITH</a>
+        <ul class="nav-links">
+          <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+          <li><a href="{% url 'daily_puzzle' %}" class="nav-link active" aria-current="page">Puzzle</a></li>
+          <li><a href="{% url 'leaderboard' %}" class="nav-link">Leaderboard</a></li>
+          <li><a href="{% url 'tournaments' %}" class="nav-link">Tournaments</a></li>
+          <li><a href="{% url 'newsletters' %}" class="nav-link">Newsletters</a></li>
+          <li><a href="{% url 'profile' %}" class="nav-link">Profiles</a></li>
+        </ul>
+        <div class="nav-controls">
+          <button class="theme-toggle" type="button" aria-label="Switch theme">Auto</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Daily Puzzle</h1>
+        <p class="page-header-subtitle">Today's puzzle from Lichess. Find the best moves.</p>
+      </div>
+    </div>
+
+    {% if puzzle %}
+    <div class="puzzle-layout">
+      <div class="puzzle-board-area">
+        <div class="puzzle-board" id="puzzle-board"
+          data-check-url="{% url 'check_puzzle' %}">
+          <div class="puzzle-squares" id="puzzle-squares"></div>
+          <svg class="puzzle-drawings" id="puzzle-drawings" viewBox="0 0 8 8"></svg>
+          <div class="promotion-picker" id="promotion-picker" hidden>
+            <button type="button" data-piece="q">Queen</button>
+            <button type="button" data-piece="r">Rook</button>
+            <button type="button" data-piece="b">Bishop</button>
+            <button type="button" data-piece="n">Knight</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card puzzle-panel">
+        <p class="puzzle-status" id="puzzle-status"></p>
+
+        <div class="puzzle-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="flip-board">Flip board</button>
+          <button type="button" class="btn btn-secondary btn-small" id="retry-puzzle">Start again</button>
+        </div>
+
+        <dl class="puzzle-facts">
+          <dt>Rating</dt>
+          <dd>{{ puzzle.rating }}</dd>
+          <dt>Themes</dt>
+          <dd>{{ puzzle.themes|join:", " }}</dd>
+        </dl>
+
+        <p class="puzzle-hint text-muted">
+          Click a piece, then a square to move.
+          Right-click a square to mark it, or right-drag to draw an arrow.
+          Hold Shift for red, Alt for blue.
+        </p>
+
+        <a href="{{ puzzle.lichess_url }}" target="_blank" rel="noopener" class="puzzle-lichess-link">
+          View this puzzle on Lichess
+        </a>
+      </aside>
+    </div>
+
+    {{ puzzle|json_script:"puzzle-data" }}
+    {% csrf_token %}
+    {% else %}
+    <div class="card">
+      <p>We could not load today's puzzle from Lichess. Please try again in a few minutes.</p>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <strong>Chess Club IIITH</strong>
+          <span>International Institute of Information Technology, Hyderabad</span>
+        </div>
+        <div class="footer-links">
+          <a href="{% url 'home' %}">Home</a>
+          <a href="{% url 'leaderboard' %}">Leaderboard</a>
+          <a href="{% url 'tournaments' %}">Tournaments</a>
+          <a href="{% url 'profile' %}">Profiles</a>
+          <a href="mailto:chessclub@students.iiit.ac.in">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="{% static 'js/main.js' %}"></script>
+  {% if puzzle %}
+  <script src="https://cdn.jsdelivr.net/gh/jhlywa/chess.js@0.10.3/chess.min.js"></script>
+  <script src="{% static 'js/puzzle.js' %}"></script>
+  {% endif %}
+</body>
+
+</html>

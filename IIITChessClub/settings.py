@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'newsletters',
     'tournaments',
     'match',
+    'puzzles',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
