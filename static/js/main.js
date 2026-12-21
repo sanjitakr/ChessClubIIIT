@@ -1,13 +1,18 @@
-lucide.createIcons();
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
 
-// Theme Management
+refreshIcons();
+
 class ThemeManager {
   constructor() {
     this.themes = ['light', 'dark', 'auto'];
-    this.icons = {
-      light: 'sun',
-      dark: 'moon',
-      auto: 'sun-moon'
+    this.labels = {
+      light: 'Light',
+      dark: 'Dark',
+      auto: 'Auto'
     };
     this.theme = localStorage.getItem('chess-club-theme') || 'auto';
     this.init();
@@ -19,38 +24,23 @@ class ThemeManager {
   }
 
   applyTheme() {
-    const html = document.documentElement;
-
-    // if (this.theme === 'auto') {
-    //   html.removeAttribute('data-theme');
-    // } else {
-    //   html.setAttribute('data-theme', this.theme);
-    // }
-    html.setAttribute('data-theme', this.theme);
-
-    this.updateToggleIcon();
+    document.documentElement.setAttribute('data-theme', this.theme);
+    this.updateToggleLabel();
   }
 
   toggleTheme() {
-    const themes = this.themes
-    const currentIndex = themes.indexOf(this.theme);
-    this.theme = themes[(currentIndex + 1) % themes.length];
-
+    const currentIndex = this.themes.indexOf(this.theme);
+    this.theme = this.themes[(currentIndex + 1) % this.themes.length];
     localStorage.setItem('chess-club-theme', this.theme);
     this.applyTheme();
-    lucide.createIcons();
   }
 
-  updateToggleIcon() {
+  updateToggleLabel() {
     const toggle = document.querySelector('.theme-toggle');
     if (!toggle) return;
-
-    const icons = this.icons
-
-    const iconName = this.icons[this.theme] || this.icons.auto;
-    toggle.innerHTML = `<i data-lucide="${iconName}"></i>`;
-    toggle.setAttribute('aria-label', `Current theme: ${this.theme}. Click to change.`);
-    lucide.createIcons();
+    const label = this.labels[this.theme] || this.labels.auto;
+    toggle.textContent = label;
+    toggle.setAttribute('aria-label', `Theme: ${label}. Click to switch.`);
   }
 
   setupToggle() {
@@ -58,7 +48,6 @@ class ThemeManager {
     if (toggle) {
       toggle.addEventListener('click', () => this.toggleTheme());
     }
-    lucide.createIcons();
   }
 }
 
@@ -183,7 +172,7 @@ function setupMobileNav() {
     button.className = 'nav-menu-toggle';
     button.setAttribute('aria-label', 'Toggle navigation');
     button.setAttribute('aria-expanded', 'false');
-    button.innerHTML = '<i data-lucide="menu"></i>';
+    button.textContent = 'Menu';
 
     if (controls) {
       controls.prepend(button);
@@ -194,8 +183,7 @@ function setupMobileNav() {
     button.addEventListener('click', () => {
       const isOpen = links.classList.toggle('open');
       button.setAttribute('aria-expanded', String(isOpen));
-      button.innerHTML = `<i data-lucide="${isOpen ? 'x' : 'menu'}"></i>`;
-      lucide.createIcons();
+      button.textContent = isOpen ? 'Close' : 'Menu';
     });
   });
 }
@@ -217,12 +205,11 @@ function setupToastMessages() {
     const toast = document.createElement('div');
     toast.className = `app-toast ${level}`;
     toast.innerHTML = `
-      <i data-lucide="${level === 'success' ? 'check-circle-2' : level === 'error' ? 'circle-alert' : level === 'warning' ? 'triangle-alert' : 'info'}"></i>
       <div>
         <div class="toast-title">${level.charAt(0).toUpperCase() + level.slice(1)}</div>
         <div class="toast-body"></div>
       </div>
-      <button class="toast-close" type="button" aria-label="Dismiss"><i data-lucide="x"></i></button>
+      <button class="toast-close" type="button" aria-label="Dismiss">Dismiss</button>
     `;
     toast.querySelector('.toast-body').textContent = body;
     toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
@@ -233,8 +220,6 @@ function setupToastMessages() {
       setTimeout(() => toast.remove(), 220);
     }, 5200);
   });
-
-  lucide.createIcons();
 }
 
 function renderTournaments() {
@@ -316,73 +301,131 @@ function renderNewsletters() {
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', function () {
-  lucide.createIcons();
-  const resultsContainer = document.getElementById("profile-results");
+  refreshIcons();
   const searchInput = document.getElementById("profile-search");
   const ratingFilter = document.getElementById("rating-filter");
-  const resultsCount = document.getElementById("results-count");
 
-  // async function loadProfiles() {
-  //   const search = searchInput.value.trim();
-  //   const rating = ratingFilter.value;
-
-  //   const params = new URLSearchParams({
-  //     search,
-  //     rating,
-  //   });
-
-  //   const response = await fetch(`/api/profiles/?${params.toString()}`);
-  //   const data = await response.json();
-
-  //   // Clear and render
-  //   resultsContainer.innerHTML = "";
-  //   data.profiles.forEach(profile => {
-  //     const card = document.createElement("div");
-  //     card.classList.add("profile-card");
-  //     card.innerHTML = `
-  //       <div class="profile-name">
-  //         <a href="${profile.profile_url}">${profile.name}</a>
-  //       </div>
-  //       <div class="profile-rating">Rating: ${profile.rating}</div>
-  //       <div class="profile-rank">Rank: ${profile.rank}</div>
-  //     `;
-  //     resultsContainer.appendChild(card);
-  //   });
-
-  //   resultsCount.textContent = `${data.profiles.length} members found`;
-  // }
   async function loadProfiles() {
     const container = document.getElementById("profile-results");
     const searchEl = document.getElementById("profile-search");
     const ratingEl = document.getElementById("rating-filter");
+    const counter = document.getElementById("results-count");
 
     if (!container || !searchEl || !ratingEl) return;
 
     const search = searchEl.value.trim();
     const rating = ratingEl.value;
-    const counter = document.getElementById("results-count");
-
-    if (search === "") {
-      container.innerHTML = "";
-      if (counter) counter.textContent = "Start typing to search...";
-      return;
-    }
-
     const params = new URLSearchParams({ search, rating });
-    const response = await fetch(`/api/profiles/?${params.toString()}`);
-    const data = await response.json();
 
-    container.innerHTML = "";
-    data.profiles.forEach(profile => {
-      container.innerHTML += `
-        <div class="profile-card">
-          <div class="profile-name"><a href="${profile.profile_url}">${profile.name}</a></div>
-          <div class="profile-rating">Rating: ${profile.rating}</div>
-          <div class="profile-rank">Rank: ${profile.rank}</div>
-        </div>`;
-    });
+    try {
+      const response = await fetch(`/api/profiles/?${params.toString()}`);
+      const data = await response.json();
+      const profiles = Array.isArray(data.profiles) ? data.profiles : [];
+      const isTableBody = container.tagName === 'TBODY';
 
-    if (counter) counter.textContent = `${data.profiles.length} members found`;
+      container.innerHTML = "";
+      if (!profiles.length) {
+        if (isTableBody) {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 4;
+          cell.style.textAlign = 'center';
+          cell.style.color = 'var(--text-secondary)';
+          cell.style.padding = '1.5rem';
+          cell.textContent = 'No members match this filter.';
+          row.appendChild(cell);
+          container.appendChild(row);
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state-pro';
+          empty.textContent = 'No members match this filter.';
+          container.appendChild(empty);
+        }
+      } else {
+        profiles.forEach(profile => {
+          if (isTableBody) {
+            const tr = document.createElement('tr');
+
+            const tdRank = document.createElement('td');
+            tdRank.className = 'mono';
+            tdRank.style.color = 'var(--text-secondary)';
+            tdRank.textContent = String(profile.rank).padStart(2, '0');
+
+            const tdName = document.createElement('td');
+            const nameLink = document.createElement('a');
+            nameLink.href = profile.profile_url;
+            nameLink.style.fontWeight = '600';
+            nameLink.style.textDecoration = 'none';
+            nameLink.textContent = profile.name;
+            tdName.appendChild(nameLink);
+            const handleSpan = document.createElement('span');
+            handleSpan.className = 'mono';
+            handleSpan.style.fontSize = '0.78rem';
+            handleSpan.style.color = 'var(--text-secondary)';
+            handleSpan.style.marginLeft = '0.5rem';
+            handleSpan.textContent = `@${profile.username}`;
+            tdName.appendChild(handleSpan);
+
+            const tdLichess = document.createElement('td');
+            if (profile.lichess) {
+              const liLink = document.createElement('a');
+              liLink.href = `https://lichess.org/@/${encodeURIComponent(profile.lichess)}`;
+              liLink.target = '_blank';
+              liLink.rel = 'noopener noreferrer';
+              liLink.className = 'lichess-link';
+              liLink.textContent = `@${profile.lichess}`;
+              tdLichess.appendChild(liLink);
+            } else {
+              tdLichess.textContent = '—';
+              tdLichess.style.color = 'var(--text-secondary)';
+            }
+
+            const tdRating = document.createElement('td');
+            tdRating.className = 'num';
+            tdRating.style.fontWeight = '600';
+            tdRating.textContent = String(profile.rating);
+
+            tr.appendChild(tdRank);
+            tr.appendChild(tdName);
+            tr.appendChild(tdLichess);
+            tr.appendChild(tdRating);
+            container.appendChild(tr);
+          } else {
+            const card = document.createElement('div');
+            card.className = 'profile-card';
+            const left = document.createElement('div');
+            const nameWrap = document.createElement('div');
+            nameWrap.className = 'profile-name';
+            const a = document.createElement('a');
+            a.href = profile.profile_url;
+            a.textContent = profile.name;
+            nameWrap.appendChild(a);
+            left.appendChild(nameWrap);
+            if (profile.lichess) {
+              const li = document.createElement('a');
+              li.href = `https://lichess.org/@/${encodeURIComponent(profile.lichess)}`;
+              li.target = '_blank';
+              li.rel = 'noopener noreferrer';
+              li.className = 'lichess-link';
+              li.textContent = `Lichess: @${profile.lichess}`;
+              left.appendChild(li);
+            }
+            const right = document.createElement('div');
+            right.className = 'profile-rating';
+            right.textContent = `#${profile.rank} · ${profile.rating}`;
+            card.appendChild(left);
+            card.appendChild(right);
+            container.appendChild(card);
+          }
+        });
+      }
+
+      if (counter) {
+        counter.textContent = `${profiles.length} member${profiles.length === 1 ? '' : 's'}`;
+      }
+    } catch (err) {
+      if (counter) counter.textContent = 'Unable to load members';
+    }
   }
 
   loadProfiles();
@@ -395,10 +438,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const themeManager = new ThemeManager();
   setupMobileNav();
   setupToastMessages();
-  // Setup smooth scrolling
   setupSmoothScrolling();
-
-  // Render page-specific content
   const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
   switch (currentPage) {
@@ -410,9 +450,7 @@ document.addEventListener('DOMContentLoaded', function () {
       break;
   }
 
-  // Global event listeners
   document.addEventListener('click', function (e) {
-    // Handle copy buttons
     if (e.target.matches('.copy-btn, .copy-fen')) {
       const text = e.target.getAttribute('data-text') || e.target.getAttribute('data-fen');
       if (text) {
@@ -421,20 +459,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 });
-
-// Future API integration points (commented for reference)
-// Future API integration points (commented for reference)
-/*
-// These functions will be implemented when integrating with external APIs
-
-async function fetchLichessData(username) {
-  // Fetch user data from Lichess API
-  // const response = await fetch(`https://lichess.org/api/user/${username}`);
-  // return response.json();
-}
-
-...
-*/
 
 class NotificationManager {
   constructor() {
@@ -501,7 +525,7 @@ class NotificationManager {
       if (!playLink) return;
       badge = document.createElement('span');
       badge.id = 'challenge-badge';
-      badge.style.cssText = 'background:#ef4444;color:white;border-radius:50%;padding:2px 6px;font-size:0.65rem;margin-left:4px;font-weight:700;';
+      badge.style.cssText = 'background:#A61414;color:white;border-radius:0px;padding:2px 6px;font-size:0.65rem;margin-left:4px;font-weight:700;';
       playLink.appendChild(badge);
     }
     badge.textContent = count > 0 ? count : '';
@@ -529,20 +553,17 @@ class NotificationManager {
         background: var(--surface);
         border: 1px solid var(--border);
         border-left: 3px solid var(--accent);
-        border-radius: 8px;
-        padding: 15px 20px;
-        box-shadow: 0 8px 24px var(--shadow-lg);
+        border-radius: 0px;
+        padding: 12px 16px;
         color: var(--text);
         cursor: pointer;
         opacity: 0;
-        transform: translateX(100%);
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition: opacity 150ms ease;
       }
       .toast-msg.show {
         opacity: 1;
-        transform: translateX(0);
       }
-      .toast-title { font-weight: bold; color: var(--text); margin-bottom: 5px; }
+      .toast-title { font-weight: 600; color: var(--text); margin-bottom: 4px; }
       .toast-desc { font-size: 0.85rem; color: var(--text-secondary); }
     `;
     document.head.appendChild(style);
@@ -552,21 +573,26 @@ class NotificationManager {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     toast.className = 'toast-msg';
-    toast.innerHTML = `<div class="toast-title">${title}</div><div class="toast-desc">${desc}</div>`;
+    const titleEl = document.createElement('div');
+    titleEl.className = 'toast-title';
+    titleEl.textContent = title || '';
+    const descEl = document.createElement('div');
+    descEl.className = 'toast-desc';
+    descEl.textContent = desc || '';
+    toast.appendChild(titleEl);
+    toast.appendChild(descEl);
 
     if (onClick) {
       toast.addEventListener('click', onClick);
     }
 
     container.appendChild(toast);
-
-    // Trigger reflow
     toast.offsetHeight;
     toast.classList.add('show');
 
     setTimeout(() => {
       toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 300);
+      setTimeout(() => toast.remove(), 200);
     }, 5000);
   }
 }

@@ -5,165 +5,151 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Search Profiles - IIIT Hyderabad Chess Club</title>
+  <title>Profiles — Chess Club IIITH</title>
   <meta name="description"
-    content="Search and discover chess player profiles in the IIIT Hyderabad Chess Club community.">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+    content="Browse and search IIIT Hyderabad Chess Club player profiles and linked Lichess accounts.">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   <link rel="stylesheet" href="{% static 'css/hero-profile.css' %}">
   <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
 </head>
 
 <body>
-  <nav class="navbar">
+  <header class="navbar">
     <div class="container">
       <div class="nav-content">
-        <a href="{% url 'home' %}" class="nav-logo">IIIT Hyderabad Chess Club</a>
+        <a href="{% url 'home' %}" class="nav-logo">Chess Club IIITH</a>
         <ul class="nav-links">
           <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
           <li><a href="{% url 'leaderboard' %}" class="nav-link">Leaderboard</a></li>
           <li><a href="{% url 'tournaments' %}" class="nav-link">Tournaments</a></li>
           <li><a href="{% url 'newsletters' %}" class="nav-link">Newsletters</a></li>
-          <li><a href="{% url 'profile' %}" class="nav-link active">Profile</a></li>
-          <li>
-            <a href="{% url 'match_lobby' %}" class="nav-link"
-              style="color:#d8b457;font-weight:700;display:flex;align-items:center;gap:0.35rem;">
-              <i data-lucide="play-circle" style="width:16px;height:16px;"></i> Play
-            </a>
-          </li>
+          <li><a href="{% url 'profile' %}" class="nav-link active" aria-current="page">Profiles</a></li>
         </ul>
         <div class="nav-controls">
-          <button class="theme-toggle" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button>
+          <button class="theme-toggle" type="button" aria-label="Switch theme">Auto</button>
+          <a href="{% url 'match_lobby' %}" class="nav-cta">Play Live</a>
         </div>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container" style="margin-top: 2rem;">
-    <div class="text-center mb-6">
-      <h1>Player Profiles</h1>
-      <p class="text-muted">Search and discover members of our chess community</p>
+  <main class="container page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Player Profiles</h1>
+        <p class="page-header-subtitle">Browse club members, ratings, and linked Lichess accounts.</p>
+      </div>
+      <div class="mono" style="font-size:0.75rem;color:var(--text-secondary);">
+        {{ active_count }} members · avg {{ avg_rating }} · {{ match_count }} tournament games
+      </div>
     </div>
 
     {% if curr_user %}
-    <section class="my-profile-hero mb-6">
+    <section class="my-profile-hero">
       <div class="hero-header">
-        <i data-lucide="user" class="hero-icon"></i>
-        <h3 class="hero-title">My Profile</h3>
+        <h2 class="hero-title">My Profile</h2>
+        <span class="mono" style="font-size:0.75rem;color:var(--text-secondary);">@{{ curr_user.username }}</span>
       </div>
       <div class="hero-body">
-        <div class="hero-avatar">{{ curr_user.initials }}</div>
-        <div class="hero-info">
-          <div class="hero-name">
-            <a href="{% url 'user_profile' curr_user.username %}">
-              {{ curr_user.display_name }}
-            </a>
-          </div>
-          <div class="hero-meta">
-            <div class="hero-stat">
-              <i data-lucide="star" class="hero-stat-icon"></i>
-              <span class="hero-label">Rating:</span>
-              <span class="hero-value">{{ curr_user.profile.rating }}</span>
+        <div class="hero-identity">
+          <div class="hero-avatar">{{ curr_user.initials }}</div>
+          <div class="hero-info">
+            <div class="hero-name">
+              <a href="{% url 'user_profile' curr_user.username %}">{{ curr_user.display_name }}</a>
             </div>
-            <div class="hero-stat">
-              <i data-lucide="medal" class="hero-stat-icon"></i>
-              <span class="hero-label">Rank:</span>
-              <span class="hero-value">#{{ curr_user.profile.rank }}</span>
+            <div class="hero-meta">
+              <div class="hero-stat">
+                <span class="hero-label">Rating</span>
+                <span class="hero-value">{{ curr_user.profile.rating }}</span>
+              </div>
+              <div class="hero-stat">
+                <span class="hero-label">Rank</span>
+                <span class="hero-value">#{{ curr_user.profile.rank }}</span>
+              </div>
+              {% if curr_user.profile.lichess %}
+              <div class="hero-stat">
+                <span class="hero-label">Lichess</span>
+                <a href="https://lichess.org/@/{{ curr_user.profile.lichess|urlencode }}"
+                   target="_blank" rel="noopener noreferrer" class="lichess-link">
+                  @{{ curr_user.profile.lichess }}
+                </a>
+              </div>
+              {% else %}
+              <div class="hero-stat">
+                <a href="{% url 'user_profile' curr_user.username %}#lichess-section" class="lichess-link">
+                  Link Lichess profile
+                </a>
+              </div>
+              {% endif %}
             </div>
           </div>
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;">
-            <a href="{% url 'user_profile' curr_user.username %}" class="hero-button">
-              View Full Profile
-            </a>
-            <a href="{% url 'match_lobby' %}" class="hero-button"
-              style="background:linear-gradient(135deg,#d8b457,#b8963c);color:#060b11;display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;border-radius:8px;font-weight:700;text-decoration:none;">
-              <i data-lucide="play" style="width:15px;height:15px;"></i> Play Now
-            </a>
-          </div>
+        </div>
+        <div class="hero-actions-row">
+          <a href="{% url 'user_profile' curr_user.username %}" class="btn btn-primary">View Full Profile</a>
+          <a href="{% url 'match_lobby' %}" class="btn btn-secondary">Play Live</a>
         </div>
       </div>
     </section>
     {% endif %}
 
-    <!-- Search Section -->
-    <div class="card mb-6">
-      <h3 style="display:flex;align-items:center;gap:0.5rem;">
-        <i data-lucide="search" style="width:18px;height:18px;color:var(--accent);"></i>
-        Search Players
-      </h3>
-      <div class="search-container">
-        <input type="text" id="profile-search" class="search-input" placeholder="Search by name or username..."
-          autocomplete="off">
-        <div class="search-filters">
-          <select id="rating-filter" class="filter-select">
-            <option value="">All Ratings</option>
-            <option value="2000+">2000+</option>
-            <option value="1800-1999">1800-1999</option>
-            <option value="1600-1799">1600-1799</option>
-            <option value="1400-1599">1400-1599</option>
-            <option value="<1400">Under 1400</option>
-          </select>
-        </div>
+    <!-- Search & Filter -->
+    <section class="mb-6">
+      <div class="flex items-center justify-between mb-4" style="flex-wrap:wrap;gap:0.75rem;">
+        <h2 style="margin:0;">Members</h2>
+        <div class="mono" id="results-count" style="font-size:0.8125rem;color:var(--text-secondary);">Loading...</div>
       </div>
-    </div>
+      <div class="search-container mb-4">
+        <input type="search" id="profile-search" class="search-input"
+               placeholder="Search by name, username, or Lichess handle" autocomplete="off">
+        <select id="rating-filter" class="filter-select" aria-label="Filter by rating">
+          <option value="">All Ratings</option>
+          <option value="2000+">2000+</option>
+          <option value="1800-1999">1800–1999</option>
+          <option value="1600-1799">1600–1799</option>
+          <option value="1400-1599">1400–1599</option>
+          <option value="<1400">Under 1400</option>
+        </select>
+      </div>
 
-    <!-- Search Results -->
-    <div class="card mb-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 style="display:flex;align-items:center;gap:0.5rem;">
-          <i data-lucide="users" style="width:18px;height:18px;color:var(--accent);"></i>
-          Members
-        </h3>
-        <div class="text-muted" id="results-count">Loading...</div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" style="width:72px;">#</th>
+              <th scope="col">Player</th>
+              <th scope="col">Lichess</th>
+              <th scope="col" class="num" style="width:110px;">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="profile-results">
+            <tr>
+              <td colspan="4" style="text-align:center;color:var(--text-secondary);padding:1.5rem;">Loading members...</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div id="profile-results" class="profile-grid">
-        <!-- Populated by JavaScript -->
-      </div>
-    </div>
-
-    <!-- Quick Stats -->
-    <div class="card">
-      <h3 style="display:flex;align-items:center;gap:0.5rem;">
-        <i data-lucide="bar-chart-2" style="width:18px;height:18px;color:var(--accent);"></i>
-        Community Overview
-      </h3>
-      <div class="grid grid-3">
-        <div class="stat-card">
-          <div class="stat-value">{{ active_count }}</div>
-          <div class="stat-label">Active Members</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">{{ avg_rating }}</div>
-          <div class="stat-label">Average Rating</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">{{ match_count }}</div>
-          <div class="stat-label">Games Played</div>
-        </div>
-      </div>
-    </div>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="container">
       <div class="footer-content">
-        <div class="footer-links">
-          <a href="mailto:chessclub@students.iiit.ac.in">chessclub@students.iiit.ac.in</a>
-          <a href="#">Chess.com Team</a>
-          <a href="#">Lichess Team</a>
-          <a href="https://www.instagram.com/chessclub.iiith">Instagram</a>
+        <div class="footer-brand">
+          <strong>Chess Club IIITH</strong>
+          <span>International Institute of Information Technology, Hyderabad</span>
         </div>
-        <div class="footer-info">
-          <p>&copy; 2025 IIIT Hyderabad Chess Club. Part of the International Institute of Information Technology,
-            Hyderabad.</p>
+        <div class="footer-links">
+          <a href="{% url 'home' %}">Home</a>
+          <a href="{% url 'leaderboard' %}">Leaderboard</a>
+          <a href="{% url 'tournaments' %}">Tournaments</a>
+          <a href="{% url 'profile' %}">Profiles</a>
+          <a href="mailto:chessclub@students.iiit.ac.in">Contact</a>
         </div>
       </div>
     </div>
   </footer>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
   <script type="module" src="{% static 'js/main.js' %}"></script>
-  <script>lucide.createIcons();</script>
 </body>
 
 </html>

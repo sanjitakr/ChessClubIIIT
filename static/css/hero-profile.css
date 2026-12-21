@@ -1,71 +1,72 @@
+/* Flat tonal My Profile panel — no shadows or transforms */
 .my-profile-hero {
-  background: linear-gradient(145deg, var(--surface), rgba(var(--accent-rgb), 0.08));
-  border: 2px solid var(--accent);
-  border-radius: 18px;
-  padding: 2rem;
-  box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  margin-bottom: 2rem; /* ✅ ensure space below */
-}
-
-.my-profile-hero:hover {
-  border-color: var(--accent-hover);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.25);
-}
-
-/* Header */
-.hero-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--text);
+  border-radius: var(--radius);
+  padding: 1.5rem;
   margin-bottom: 1.5rem;
 }
 
-.hero-icon {
-  font-size: 1.4rem;
-  color: var(--accent);
+.hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .hero-title {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--text);
+  margin: 0;
 }
 
-/* Body */
 .hero-body {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1.5rem;
   flex-wrap: wrap;
 }
 
+.hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .hero-avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-  color: #fff;
-  font-size: 1.5rem;
-  font-weight: 700;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  background: var(--surface-mid);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(var(--accent-rgb), 0.4);
+  flex-shrink: 0;
 }
 
 .hero-info {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 0.25rem;
 }
 
 .hero-name a {
+  font-family: var(--font-display);
   color: var(--text);
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -75,63 +76,33 @@
 }
 
 .hero-meta {
-  margin-top: 0.5rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.875rem;
 }
 
 .hero-stat {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 1rem;
-}
-
-.hero-stat-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--accent);
-  flex-shrink: 0;
+  gap: 0.35rem;
 }
 
 .hero-label {
   color: var(--text-secondary);
 }
+
 .hero-value {
-  font-weight: 600;
-  color: var(--accent);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text);
 }
 
-.hero-icon {
-  width: 22px;
-  height: 22px;
-  color: var(--accent);
-}
-.hero-btn-icon {
-  width: 16px;
-  height: 16px;
-  margin-right: 0.4rem;
-  vertical-align: middle;
-}
-
-.hero-button {
-  display: inline-flex;
+.hero-actions-row {
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
-  margin-top: 1rem;
-  padding: 0.45rem 1rem;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease;
-  width: fit-content;
-}
-
-.hero-button:hover {
-  background: var(--accent-hover);
-  transform: translateY(-2px);
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
