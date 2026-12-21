@@ -18,6 +18,15 @@ def check_moves(puzzle, moves):
     return {"result": "correct", "reply": solution[len(moves)]}
 
 
+def next_solution_move(puzzle, moves):
+    solution = puzzle["solution"]
+    on_track = moves == solution[:len(moves)]
+    players_turn = len(moves) % 2 == 0
+    if on_track and players_turn and len(moves) < len(solution):
+        return solution[len(moves)]
+    return None
+
+
 def legal_move(board, uci):
     try:
         move = chess.Move.from_uci(uci)

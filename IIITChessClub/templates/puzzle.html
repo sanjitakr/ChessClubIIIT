@@ -32,47 +32,67 @@
     </div>
   </header>
 
-  <main class="container page-shell">
-    <div class="page-header">
-      <div>
-        <h1>Daily Puzzle</h1>
-        <p class="page-header-subtitle">Today's puzzle from Lichess. Find the best moves.</p>
-      </div>
+  <main class="container puzzle-page">
+    <div class="puzzle-title-bar">
+      <h1>Daily Puzzle</h1>
+      {% if puzzle %}<span class="puzzle-rating">Rating {{ puzzle.rating }}</span>{% endif %}
     </div>
 
     {% if puzzle %}
     <div class="puzzle-layout">
-      <div class="puzzle-board-area">
-        <div class="puzzle-board" id="puzzle-board"
-          data-check-url="{% url 'check_puzzle' %}">
-          <div class="puzzle-squares" id="puzzle-squares"></div>
-          <svg class="puzzle-drawings" id="puzzle-drawings" viewBox="0 0 8 8"></svg>
-          <div class="promotion-picker" id="promotion-picker" hidden>
-            <button type="button" data-piece="q">Queen</button>
-            <button type="button" data-piece="r">Rook</button>
-            <button type="button" data-piece="b">Bishop</button>
-            <button type="button" data-piece="n">Knight</button>
-          </div>
+      <div class="puzzle-board" id="puzzle-board"
+        data-check-url="{% url 'check_puzzle' %}"
+        data-hint-url="{% url 'puzzle_hint' %}"
+        data-solution-url="{% url 'puzzle_solution' %}">
+        <div class="puzzle-squares" id="puzzle-squares"></div>
+        <svg class="puzzle-drawings" id="puzzle-drawings" viewBox="0 0 8 8"></svg>
+        <div class="move-popup" id="move-popup" role="status" hidden></div>
+        <div class="promotion-picker" id="promotion-picker" hidden>
+          <button type="button" data-piece="q">Queen</button>
+          <button type="button" data-piece="r">Rook</button>
+          <button type="button" data-piece="b">Bishop</button>
+          <button type="button" data-piece="n">Knight</button>
         </div>
       </div>
 
       <aside class="card puzzle-panel">
         <p class="puzzle-status" id="puzzle-status"></p>
 
-        <div class="puzzle-actions">
-          <button type="button" class="btn btn-secondary btn-small" id="flip-board">Flip board</button>
-          <button type="button" class="btn btn-secondary btn-small" id="retry-puzzle">Start again</button>
+        <div class="icon-toolbar">
+          <button type="button" class="icon-button" id="flip-board" aria-label="Flip board" data-tooltip="Flip board">
+            <i data-lucide="arrow-up-down"></i>
+          </button>
+          <button type="button" class="icon-button" id="retry-puzzle" aria-label="Start again" data-tooltip="Start again">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+          <button type="button" class="icon-button" id="show-hint" aria-label="Hint: show the next move" data-tooltip="Hint: show the next move">
+            <i data-lucide="lightbulb"></i>
+          </button>
+          <button type="button" class="icon-button" id="show-solution" aria-label="Show the solution" data-tooltip="Show the solution">
+            <i data-lucide="eye"></i>
+          </button>
         </div>
 
-        <dl class="puzzle-facts">
-          <dt>Rating</dt>
-          <dd>{{ puzzle.rating }}</dd>
-          <dt>Themes</dt>
-          <dd>{{ puzzle.themes|join:", " }}</dd>
-        </dl>
+        <div class="move-list" id="move-list"></div>
+
+        <div class="icon-toolbar move-navigation">
+          <button type="button" class="icon-button" id="first-move" aria-label="First move" data-tooltip="First move (↑)">
+            <i data-lucide="chevrons-left"></i>
+          </button>
+          <button type="button" class="icon-button" id="previous-move" aria-label="Previous move" data-tooltip="Previous move (←)">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <button type="button" class="icon-button" id="next-move" aria-label="Next move" data-tooltip="Next move (→)">
+            <i data-lucide="chevron-right"></i>
+          </button>
+          <button type="button" class="icon-button" id="last-move" aria-label="Latest move" data-tooltip="Latest move (↓)">
+            <i data-lucide="chevrons-right"></i>
+          </button>
+        </div>
+
+        <p class="puzzle-themes"><strong>Themes:</strong> {{ puzzle.themes|join:", " }}</p>
 
         <p class="puzzle-hint text-muted">
-          Click a piece, then a square to move.
           Right-click a square to mark it, or right-drag to draw an arrow.
           Hold Shift for red, Alt for blue.
         </p>
@@ -112,6 +132,8 @@
 
   <script type="module" src="{% static 'js/main.js' %}"></script>
   {% if puzzle %}
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>lucide.createIcons();</script>
   <script src="https://cdn.jsdelivr.net/gh/jhlywa/chess.js@0.10.3/chess.min.js"></script>
   <script src="{% static 'js/puzzle.js' %}"></script>
   {% endif %}

@@ -1,9 +1,12 @@
+import io
 import json
 import logging
 import re
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+import chess
+import chess.pgn
 from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
@@ -57,12 +60,29 @@ def read_puzzle(data):
     return {
         "id": puzzle["id"],
         "fen": puzzle["fen"],
+        "game_moves": moves_before_puzzle(data["game"].get("pgn", ""), puzzle["fen"]),
         "last_move": puzzle["lastMove"],
         "solution": puzzle["solution"],
         "rating": puzzle["rating"],
         "themes": [readable_theme(theme) for theme in puzzle["themes"]],
         "lichess_url": f"https://lichess.org/training/{puzzle['id']}",
     }
+
+
+def moves_before_puzzle(pgn, puzzle_fen):
+    game = chess.pgn.read_game(io.StringIO(pgn))
+    if game is None:
+        return []
+
+    board = game.board()
+    moves = []
+    for move in game.mainline_moves():
+        moves.append(move.uci())
+        board.push(move)
+
+    puzzle_board = chess.Board(puzzle_fen)
+    reaches_puzzle = board.board_fen() == puzzle_board.board_fen() and board.turn == puzzle_board.turn
+    return moves if reaches_puzzle else []
 
 
 def readable_theme(theme):
