@@ -4,71 +4,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Staff Login - IIIT Chess Club</title>
+  <title>Staff Login — Chess Club IIITH</title>
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   <style>
-    body { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
-    .staff-login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
-    .staff-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2rem;
-      box-shadow: 0 1px 3px var(--shadow-lg);
-    }
-    .staff-card h1 {
-      font-size: 1.45rem;
-      font-weight: 800;
-      margin-bottom: 0.35rem;
+    .staff-login-wrap {
+      flex: 1;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      justify-content: center;
+      padding: 3rem 1.25rem;
     }
-    .staff-card .subtitle { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.75rem; }
-    .staff-form label { display: block; font-size: 0.78rem; font-weight: 800; margin-bottom: 0.35rem; color: var(--text-secondary); text-transform: uppercase; }
+
+    .staff-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+
+    .staff-form label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-secondary);
+    }
+
     .staff-form input {
       width: 100%;
-      padding: 0.72rem 0.85rem;
-      border-radius: 7px;
-      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.9375rem;
       margin-bottom: 1rem;
     }
-    .staff-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-    .staff-error {
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.25);
-      color: #ef4444;
-      padding: 0.75rem 1rem;
-      border-radius: 7px;
-      font-size: 0.875rem;
-      margin-bottom: 1rem;
+
+    .staff-form input:focus {
+      outline: none;
+      border-color: var(--accent);
     }
+
     .staff-note {
       margin-top: 1.5rem;
       padding-top: 1.25rem;
       border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.8125rem;
       color: var(--text-secondary);
       line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="staff-login-wrap">
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-content">
+        <a href="{% url 'home' %}" class="nav-logo">Chess Club IIITH</a>
+        <div class="nav-controls">
+          <button class="theme-toggle" type="button" aria-label="Switch theme">Auto</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="staff-login-wrap">
     <div class="staff-card">
-      <h1>
-        <i data-lucide="shield-check" style="width:26px;height:26px;color:var(--accent);"></i>
-        Staff Portal
-      </h1>
-      <p class="subtitle">Sign in to record tournament match results and manage operations.</p>
+      <h1 style="font-size:1.5rem;margin-bottom:0.35rem;">Staff Portal</h1>
+      <p style="font-size:0.875rem;margin-bottom:1.5rem;">Sign in to record tournament results and manage club operations.</p>
 
       {% if error %}
-      <div class="staff-error">{{ error }}</div>
+      <div class="alert alert-error">{{ error }}</div>
       {% endif %}
 
       <form method="post" class="staff-form">
@@ -79,19 +87,15 @@
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
 
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
-          <i data-lucide="log-in" style="width:18px;height:18px;"></i>
-          Sign In
-        </button>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
       </form>
 
       <div class="staff-note">
-        This portal is for authorized tournament staff only. Student login uses <a href="{% url 'login' %}">CAS authentication</a>.
+        Authorized tournament staff only. Back to <a href="{% url 'login' %}" style="color:var(--accent);">login options</a>.
       </div>
     </div>
-  </div>
+  </main>
 
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-  <script>lucide.createIcons();</script>
+  <script type="module" src="{% static 'js/main.js' %}"></script>
 </body>
 </html>

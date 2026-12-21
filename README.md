@@ -165,6 +165,7 @@ Start Redis first.
 Then run the Django development server:
 
 ```bash
+python manage.py collectstatic --noinput
 python manage.py runserver
 ```
 

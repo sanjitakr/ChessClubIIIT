@@ -5,175 +5,288 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Leaderboard - IIIT Hyderabad Chess Club</title>
+  <title>Leaderboard — Chess Club IIITH</title>
   <meta name="description"
-    content="Current rankings and ratings of IIIT Hyderabad Chess Club members across different formats.">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+    content="Current rankings and ratings of IIIT Hyderabad Chess Club members.">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
   <style>
-    .rank-indicator {
-      display: inline-flex;
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .podium-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--text);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .podium-top {
+      display: flex;
       align-items: center;
-      gap: 0.35rem;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
       font-size: 0.75rem;
+    }
+
+    .podium-rank-first {
+      color: var(--accent);
+    }
+
+    .podium-rank-other {
+      color: var(--text-secondary);
+    }
+
+    .podium-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
       font-weight: 600;
-      padding: 0.2rem 0.5rem;
-      border-radius: 5px;
+      color: var(--text);
+      text-decoration: none;
     }
 
-    .rank-up {
-      background: rgba(34, 197, 94, 0.12);
-      color: #22c55e;
+    .podium-name:hover {
+      color: var(--accent);
+      text-decoration: underline;
     }
 
-    .rank-down {
-      background: rgba(239, 68, 68, 0.12);
-      color: #ef4444;
+    .podium-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
     }
 
-    .rank-same {
-      background: rgba(100, 116, 139, 0.12);
-      color: #94a3b8;
+    .podium-rating {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
     }
 
-    .rank-indicator svg {
-      width: 11px;
-      height: 11px;
+    .standings-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
     }
 
-    .text-success {
-      color: #22c55e;
+    .delta-pos {
+      color: var(--success);
     }
 
-    .text-danger {
-      color: #ef4444;
+    .delta-neg {
+      color: var(--danger);
+    }
+
+    .delta-flat {
+      color: var(--text-secondary);
+    }
+
+    .rank-move {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      margin-left: 0.35rem;
+    }
+
+    .method-note {
+      margin-top: 2rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--text);
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 820px) {
+      .podium-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 
 <body>
-  <nav class="navbar">
+  <header class="navbar">
     <div class="container">
       <div class="nav-content">
-        <a href="{% url 'home' %}" class="nav-logo">IIIT Hyderabad Chess Club</a>
+        <a href="{% url 'home' %}" class="nav-logo">Chess Club IIITH</a>
         <ul class="nav-links">
           <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
-          <li><a href="{% url 'leaderboard' %}" class="nav-link active">Leaderboard</a></li>
+          <li><a href="{% url 'leaderboard' %}" class="nav-link active" aria-current="page">Leaderboard</a></li>
           <li><a href="{% url 'tournaments' %}" class="nav-link">Tournaments</a></li>
           <li><a href="{% url 'newsletters' %}" class="nav-link">Newsletters</a></li>
-          <li><a href="{% url 'profile' %}" class="nav-link">Profile</a></li>
-          <li>
-            <a href="{% url 'match_lobby' %}" class="nav-link"
-              style="color:#d8b457;font-weight:700;display:flex;align-items:center;gap:0.35rem;">
-              <i data-lucide="play-circle" style="width:16px;height:16px;"></i> Play
-            </a>
-          </li>
+          <li><a href="{% url 'profile' %}" class="nav-link">Profiles</a></li>
         </ul>
         <div class="nav-controls">
-          <button class="theme-toggle" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button>
+          <button class="theme-toggle" type="button" aria-label="Switch theme">Auto</button>
+          <a href="{% url 'match_lobby' %}" class="nav-cta">Play Live</a>
         </div>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container" style="margin-top: 2rem;">
-    <div class="flex items-center justify-between mb-6">
-      <h1>IIIT Rankings</h1>
-      <div class="text-muted" style="font-size: 0.875rem; display:flex; align-items:center; gap:0.75rem;">
-        <span class="rank-indicator rank-up"><i data-lucide="trending-up"></i> Up</span>
-        <span class="rank-indicator rank-down"><i data-lucide="trending-down"></i> Down</span>
-        <span class="rank-indicator rank-same"><i data-lucide="minus"></i> No Change</span>
+  <main class="container page-shell">
+    <div class="page-header">
+      <div>
+        <h1>IIITH ELO Standings</h1>
+        <p class="page-header-subtitle">Campus ratings updated from club tournaments and rated matches.</p>
+      </div>
+      <div class="mono" style="font-size:0.75rem;color:var(--text-secondary);">
+        {{ leaderboard|length }} ranked player{{ leaderboard|length|pluralize }}
       </div>
     </div>
 
-    <!-- Overall Rankings -->
-    <div class="card mb-6">
-      <h2>Overall Rankings</h2>
-      <p class="text-muted mb-4">Based on classical ratings and recent tournament performance</p>
-      <div class="table-container">
-        <div class="table-scroll">
-          <table class="table leaderboard" id="overall-rankings">
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Player</th>
-                <th>Rating</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for entry in leaderboard %}
-              <tr>
-                <td>
-                  {% if entry.moved_up %}
-                  <span class="rank-indicator rank-up">{{ entry.current_rank }} <i data-lucide="trending-up"></i></span>
-                  {% elif entry.moved_down %}
-                  <span class="rank-indicator rank-down">{{ entry.current_rank }} <i
-                      data-lucide="trending-down"></i></span>
-                  {% else %}
-                  <span class="rank-indicator rank-same">{{ entry.current_rank }} <i data-lucide="minus"></i></span>
-                  {% endif %}
-                </td>
-                <td>
-                  <a href="{% url 'user_profile' entry.user.username %}">
-                    {{ entry.user|display_name }}
-                  </a>
-                </td>
-                <td>
-                  {{ entry.user.profile.rating }}
-                  {% with entry.rating_change as change %}
-                  {% if change > 0 %}
-                  <span class="text-success">(+{{ change }})</span>
-                  {% elif change < 0 %} <span class="text-danger">({{ change }})</span>
-                    {% endif %}
-                    {% endwith %}
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+    {% if leaderboard %}
+    <section aria-label="Top three players" class="podium-grid">
+      {% for entry in leaderboard|slice:":3" %}
+      <article class="podium-card">
+        <div class="podium-top">
+          <span class="{% if forloop.first %}podium-rank-first{% else %}podium-rank-other{% endif %}">
+            Rank #{{ entry.current_rank|stringformat:"02d" }}
+          </span>
+          {% if entry.rating_change > 0 %}
+          <span class="delta-pos">+{{ entry.rating_change }}</span>
+          {% elif entry.rating_change < 0 %}
+          <span class="delta-neg">{{ entry.rating_change }}</span>
+          {% else %}
+          <span class="delta-flat">0</span>
+          {% endif %}
         </div>
-      </div>
-    </div>
-
-    <!-- Rating System Info -->
-    <div class="card mt-6">
-      <h3>About Our Rating System</h3>
-      <div class="grid grid-2">
         <div>
-          <h4>Classical Chess</h4>
-          <p>Games with time controls of 10 minutes or more per player. Our primary rating system for overall rankings
-            and tournament seeding.</p>
+          <a href="{% url 'user_profile' entry.user.username %}" class="podium-name">
+            {{ entry.user|display_name }}
+          </a>
+          <div class="mono" style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem;">
+            @{{ entry.user.username }}{% if entry.user.profile.lichess %} · lichess: {{ entry.user.profile.lichess }}{% endif %}
+          </div>
         </div>
+        <div class="podium-bottom">
+          <span class="podium-rating">{{ entry.user.profile.rating }}</span>
+          <a href="{% url 'user_profile' entry.user.username %}" style="font-size:0.8125rem;color:var(--accent);text-decoration:none;">
+            View profile
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section>
+      <div class="standings-toolbar">
+        <h2 style="margin:0;">Overall Standings</h2>
+        <input type="search" id="lb-filter" class="search-input" style="max-width:300px;flex:0 1 300px;"
+               placeholder="Search player or Lichess handle" aria-label="Search player or Lichess handle">
       </div>
-      <div class="mt-4 text-muted" style="font-size: 0.875rem;">
-        <strong>Note:</strong> Ratings are updated after each tournament and synchronized with external platforms where
-        applicable.
-        New members start with a provisional rating based on their performance in the first 5 games.
+
+      <div class="table-container">
+        <table class="table leaderboard" id="overall-rankings">
+          <thead>
+            <tr>
+              <th scope="col" style="width:90px;">Rank</th>
+              <th scope="col">Player</th>
+              <th scope="col">Lichess</th>
+              <th scope="col" class="num" style="width:100px;">Delta</th>
+              <th scope="col" class="num" style="width:110px;color:var(--accent);">ELO</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in leaderboard %}
+            <tr class="lb-filter-row">
+              <td class="mono" style="color:var(--text-secondary);">
+                {{ entry.current_rank|stringformat:"02d" }}
+                {% if entry.moved_up %}
+                <span class="rank-move delta-pos" title="Moved up">+{{ entry.rank_change }}</span>
+                {% elif entry.moved_down %}
+                <span class="rank-move delta-neg" title="Moved down">{{ entry.rank_change }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'user_profile' entry.user.username %}">{{ entry.user|display_name }}</a>
+                <span class="mono" style="font-size:0.75rem;color:var(--text-secondary);margin-left:0.4rem;">@{{ entry.user.username }}</span>
+              </td>
+              <td>
+                {% if entry.user.profile.lichess %}
+                <a href="https://lichess.org/@/{{ entry.user.profile.lichess|urlencode }}"
+                   target="_blank" rel="noopener noreferrer" class="lichess-link">
+                  @{{ entry.user.profile.lichess }}
+                </a>
+                {% else %}
+                <span style="color:var(--text-secondary);">—</span>
+                {% endif %}
+              </td>
+              <td class="num">
+                {% if entry.rating_change > 0 %}
+                <span class="delta-pos">+{{ entry.rating_change }}</span>
+                {% elif entry.rating_change < 0 %}
+                <span class="delta-neg">{{ entry.rating_change }}</span>
+                {% else %}
+                <span class="delta-flat">—</span>
+                {% endif %}
+              </td>
+              <td class="num" style="font-weight:600;color:var(--text);">{{ entry.user.profile.rating }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" style="text-align:center;color:var(--text-secondary);padding:2rem;">
+                No ranked players yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
+    </section>
+
+    <div class="method-note">
+      <strong style="color:var(--text);">Rating methodology:</strong>
+      Campus ratings reflect classical and rated club tournament performance. Members can optionally link a Lichess username on their profile to display public external ratings alongside their club standing.
     </div>
   </main>
 
   <footer class="footer">
     <div class="container">
       <div class="footer-content">
-        <div class="footer-links">
-          <a href="mailto:chessclub@students.iiit.ac.in">chessclub@students.iiit.ac.in</a>
-          <a href="#">Chess.com Team</a>
-          <a href="#">Lichess Team</a>
-          <a href="https://www.instagram.com/chessclub.iiith">Instagram</a>
+        <div class="footer-brand">
+          <strong>Chess Club IIITH</strong>
+          <span>International Institute of Information Technology, Hyderabad</span>
         </div>
-        <div class="footer-info">
-          <p>&copy; 2025 IIIT Hyderabad Chess Club. Part of the International Institute of Information Technology,
-            Hyderabad.</p>
+        <div class="footer-links">
+          <a href="{% url 'home' %}">Home</a>
+          <a href="{% url 'leaderboard' %}">Leaderboard</a>
+          <a href="{% url 'tournaments' %}">Tournaments</a>
+          <a href="{% url 'profile' %}">Profiles</a>
+          <a href="mailto:chessclub@students.iiit.ac.in">Contact</a>
         </div>
       </div>
     </div>
   </footer>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
   <script type="module" src="{% static 'js/main.js' %}"></script>
-  <script>lucide.createIcons();</script>
+  <script>
+    document.getElementById('lb-filter')?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.lb-filter-row').forEach((row) => {
+        row.hidden = !row.textContent.toLowerCase().includes(q);
+      });
+    });
+  </script>
 </body>
 
 </html>
