@@ -1188,12 +1188,12 @@
       }
       list.innerHTML = entries.map(e => `
         <div class="queue-entry">
-          <div class="q-avatar">${e.username.slice(0, 2).toUpperCase()}</div>
+          <div class="q-avatar">${escapeHtml(e.username.slice(0, 2).toUpperCase())}</div>
           <div>
-            <div class="q-name">${e.username}</div>
-            <div class="q-wait">Searching ${e.wait_seconds}s</div>
+            <div class="q-name">${escapeHtml(e.username)}</div>
+            <div class="q-wait">Searching ${escapeHtml(e.wait_seconds)}s</div>
           </div>
-          <div class="q-rating">${e.rating}</div>
+          <div class="q-rating">${escapeHtml(e.rating)}</div>
         </div>
       `).join('');
     }

@@ -2,12 +2,14 @@ import io
 import json
 import logging
 import re
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import chess
 import chess.pgn
 from django.core.cache import cache
+
+from IIITChessClub.lichess_limits import back_off, begin_request, end_request
 
 logger = logging.getLogger(__name__)
 
@@ -47,12 +49,22 @@ def download_puzzle(path):
         LICHESS_PUZZLE_API + path,
         headers={"Accept": "application/json", "User-Agent": "ChessClubIIIT"},
     )
+    request_token = begin_request()
+    if not request_token:
+        return None
     try:
         with urlopen(request, timeout=5) as response:
             return read_puzzle(json.load(response))
+    except HTTPError as error:
+        if error.code == 429:
+            back_off()
+        logger.warning("Could not load Lichess puzzle %r: HTTP %s", path, error.code)
+        return None
     except (URLError, OSError, ValueError, KeyError, TypeError) as error:
         logger.warning("Could not load Lichess puzzle %r: %s", path, error)
         return None
+    finally:
+        end_request(request_token)
 
 
 def read_puzzle(data):
